@@ -33,5 +33,34 @@ public class AppDbContext : DbContext
             entity.Property(e => e.SalePrice).HasColumnType("decimal(18,2)");
     
         });
+        modelBuilder.Entity<SalesInvoice>(entity =>
+{
+    entity.HasKey(e => e.Id);
+    entity.Property(e => e.InvoiceNumber).IsRequired().HasMaxLength(50);
+    entity.HasIndex(e => e.InvoiceNumber).IsUnique();
+    entity.Property(e => e.CustomerName).IsRequired().HasMaxLength(200);
+    entity.Property(e => e.TotalAmount).HasColumnType("decimal(18,2)");
+    entity.Property(e => e.PaymentType).IsRequired().HasMaxLength(20);
+
+    entity.HasMany(e => e.Items)
+          .WithOne(i => i.SalesInvoice)
+          .HasForeignKey(i => i.SalesInvoiceId)
+          .OnDelete(DeleteBehavior.Cascade);
+});
+
+modelBuilder.Entity<SalesInvoiceItem>(entity =>
+{
+    entity.HasKey(e => e.Id);
+    entity.Property(e => e.ProductName).IsRequired().HasMaxLength(200);
+    entity.Property(e => e.UnitPrice).HasColumnType("decimal(18,2)");
+    entity.Property(e => e.LineTotal).HasColumnType("decimal(18,2)");
+
+    entity.HasOne(i => i.Product)
+          .WithMany()
+          .HasForeignKey(i => i.ProductId)
+          .OnDelete(DeleteBehavior.Restrict);
+});
     }
+    public DbSet<SalesInvoice> SalesInvoices { get; set; }
+public DbSet<SalesInvoiceItem> SalesInvoiceItems { get; set; }
 }
